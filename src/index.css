@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-text-shadow {
+  text-shadow: 0 2px 8px rgba(15, 23, 42, 0.85), 0 1px 2px rgba(15, 23, 42, 0.95);
+}
+
+.hud-stroke {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px rgba(15, 23, 42, 0.92);
+}
+
+@keyframes fade-up-item {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sticker-hand-slap {
+  0% {
+    opacity: 0;
+    transform: translate(84px, -78px) rotate(24deg) scale(1.18);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(38px, -36px) rotate(12deg) scale(1.06);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(4px, 4px) rotate(-6deg) scale(0.92);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(8px, -2px) rotate(-2deg) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(96px, -68px) rotate(20deg) scale(1.04);
+  }
+}
+
+@keyframes sticker-stick-pop {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-14deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.86) rotate(4deg);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1.08) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2.5deg);
+  }
+}
+
+@keyframes sticker-impact-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes sticker-hero-entrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-14deg) translateY(20px);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.14) rotate(5deg) translateY(-6px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-3deg) translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up-item 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hand-slap {
+  animation: sticker-hand-slap 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sticker-pop {
+  animation: sticker-stick-pop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-impact-ring {
+  animation: sticker-impact-ring 0.58s ease-out forwards;
+}
+
+.animate-sticker-hero {
+  animation: sticker-hero-entrance 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes extra-dizzy-sway {
+  0%,
+  100% {
+    transform: scale(1.03) rotate(-0.65deg) translateX(-4px);
+  }
+  50% {
+    transform: scale(1.05) rotate(0.65deg) translateX(4px);
+  }
+}
+
+.animate-extra-dizzy {
+  animation: extra-dizzy-sway 2.2s ease-in-out infinite;
+}
+
+.extra-progressive-overlay {
+  opacity: var(--extra-intensity, 0);
+  backdrop-filter: blur(calc(var(--extra-intensity, 0) * 3.6px));
+  -webkit-backdrop-filter: blur(calc(var(--extra-intensity, 0) * 3.6px));
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(136, 19, 55, calc(var(--extra-intensity, 0) * 0.08)) 28%,
+    rgba(153, 27, 27, calc(var(--extra-intensity, 0) * 0.34)) 100%
+  );
+  box-shadow: inset 0 0 96px rgba(153, 27, 27, calc(var(--extra-intensity, 0) * 0.58));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

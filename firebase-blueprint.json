@@ -1,0 +1,417 @@
+{
+  "entities": {
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Private authenticated player account metadata including email PII, strictly isolated to the account owner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID owning this account."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Verified player email address."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.-]+$",
+          "description": "Unique public display username."
+        },
+        "usernameLower": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Lowercase normalized username."
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "migrated_legacy"],
+          "maxLength": 32,
+          "description": "Authentication provider origin."
+        },
+        "legacyMigratedFrom": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional legacy SQLite email or ID migrated into this cloud account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "username",
+        "usernameLower",
+        "authProvider",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerSaveRecord": {
+      "title": "PlayerSaveRecord",
+      "description": "Persistent player SaveData stored using native Firestore maps and bounded lists under /users/{userId}/player_saves/current.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically non-decreasing cloud save revision counter."
+        },
+        "lastSyncId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Latest idempotent sync receipt identifier committed atomically."
+        },
+        "chuchacoins": {
+          "type": "integer",
+          "description": "Player wallet balance in Chuchacoins."
+        },
+        "bestDistance": {
+          "type": "integer",
+          "description": "Personal best run distance in meters."
+        },
+        "bestScore0To100": {
+          "type": "integer",
+          "description": "Best UANE numeric grade (0 to 100)."
+        },
+        "lastScore0To100": {
+          "type": "integer",
+          "description": "Most recent UANE numeric grade (0 to 100)."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "Bounded list of unlocked SkinId strings."
+        },
+        "selectedCharacter": {
+          "type": "string",
+          "enum": ["chevo", "cementito", "ratita"],
+          "maxLength": 20,
+          "description": "Currently selected character."
+        },
+        "selectedChevoSkin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Currently selected Chevo skin."
+        },
+        "unlockedScenarios": {
+          "type": "array",
+          "description": "Bounded list of unlocked ScenarioId strings."
+        },
+        "completedZones": {
+          "type": "array",
+          "description": "Bounded list of completed ScenarioId strings."
+        },
+        "buildingStages": {
+          "type": "object",
+          "description": "Map of buildingId to integer construction stage (0..5)."
+        },
+        "selectedScenario": {
+          "type": "string",
+          "enum": ["ruta_uane", "oasis_universitario", "zona_academica"],
+          "maxLength": 40,
+          "description": "Active scenario identifier."
+        },
+        "musicEnabled": {
+          "type": "boolean"
+        },
+        "sfxEnabled": {
+          "type": "boolean"
+        },
+        "masterVolume": {
+          "type": "number"
+        },
+        "qualityMode": {
+          "type": "string",
+          "enum": ["high", "balanced"],
+          "maxLength": 16
+        },
+        "totalRuns": {
+          "type": "integer"
+        },
+        "powerBanksCollected": {
+          "type": "integer"
+        },
+        "el100Collected": {
+          "type": "integer"
+        },
+        "claimedMilestones": {
+          "type": "array"
+        },
+        "unlockedPhrases": {
+          "type": "array"
+        },
+        "unlockedStickers": {
+          "type": "array"
+        },
+        "unlockedPrintedStickers": {
+          "type": "array"
+        },
+        "unlockedSecret67": {
+          "type": "boolean"
+        },
+        "unlockedStickerPhrases": {
+          "type": "array"
+        },
+        "hasSeenStickerUpdateIntro": {
+          "type": "boolean"
+        },
+        "hasSeenChevoObjetosIntro": {
+          "type": "boolean"
+        },
+        "confirmedUpdateVersions": {
+          "type": "array"
+        },
+        "appliedResetVersions": {
+          "type": "array"
+        },
+        "vestidorNoticeVersion": {
+          "type": "integer"
+        },
+        "skipBuildAnimations": {
+          "type": "boolean"
+        },
+        "lateralGallopEnabled": {
+          "type": "boolean"
+        },
+        "bestRunRecord": {
+          "type": "object",
+          "description": "Nullable snapshot of the run that established bestDistance (distance, coins, grade sticker, duration, scenario, runId, achievedAt)."
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "revision",
+        "lastSyncId",
+        "chuchacoins",
+        "bestDistance",
+        "bestScore0To100",
+        "lastScore0To100",
+        "unlockedSkins",
+        "selectedCharacter",
+        "selectedChevoSkin",
+        "unlockedScenarios",
+        "completedZones",
+        "buildingStages",
+        "selectedScenario",
+        "musicEnabled",
+        "sfxEnabled",
+        "masterVolume",
+        "qualityMode",
+        "totalRuns",
+        "powerBanksCollected",
+        "el100Collected",
+        "claimedMilestones",
+        "unlockedPhrases",
+        "unlockedStickers",
+        "unlockedPrintedStickers",
+        "unlockedSecret67",
+        "unlockedStickerPhrases",
+        "hasSeenStickerUpdateIntro",
+        "hasSeenChevoObjetosIntro",
+        "confirmedUpdateVersions",
+        "appliedResetVersions",
+        "vestidorNoticeVersion",
+        "skipBuildAnimations",
+        "lateralGallopEnabled",
+        "bestRunRecord",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncReceipt": {
+      "title": "SyncReceipt",
+      "description": "Immutable idempotency receipt recording an applied cloud save sync.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "syncId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["merge", "replace"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "syncId", "revision", "mode", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard summary for a registered player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "bestDistance": {
+          "type": "integer"
+        },
+        "bestScore0To100": {
+          "type": "integer"
+        },
+        "recordCoins": {
+          "type": "integer"
+        },
+        "recordIsInfinito": {
+          "type": "boolean"
+        },
+        "recordStickerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "recordStickerImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "recordStickerRankLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recordRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recordDurationSeconds": {
+          "type": "integer"
+        },
+        "recordScenario": {
+          "type": "string",
+          "enum": ["ruta_uane", "oasis_universitario", "zona_academica"],
+          "maxLength": 40
+        },
+        "recordAchievedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "username",
+        "bestDistance",
+        "bestScore0To100",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectionProbe": {
+      "title": "ConnectionProbe",
+      "description": "Startup Firestore server connectivity test document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateAccount"
+      },
+      "description": "Owner-only private user account metadata (contains email PII)."
+    },
+    "/users/{userId}/player_saves/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerSaveRecord"
+      },
+      "description": "Owner-only persistent SaveData document keyed at saveId='current'."
+    },
+    "/users/{userId}/sync_receipts/{syncId}": {
+      "schema": {
+        "$ref": "#/entities/SyncReceipt"
+      },
+      "description": "Owner-only immutable sync idempotency receipts linked atomically to player_saves/current."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public non-PII leaderboard entries showing username, bestDistance, and bestScore0To100."
+    },
+    "/test/{docId}": {
+      "schema": {
+        "$ref": "#/entities/ConnectionProbe"
+      },
+      "description": "Read-only startup connection check target (/test/connection)."
+    }
+  }
+}

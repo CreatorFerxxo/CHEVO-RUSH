@@ -1,0 +1,606 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =====================================================
+    // GLOBAL HARDENED PRIMITIVES
+    // =====================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasParentUser(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.userId == userId;
+    }
+
+    function isValidStringList(listVal, maxLen, maxItemLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+    }
+
+    // =====================================================
+    // VALIDATION BLUEPRINTS
+    // =====================================================
+    function isValidUserPrivateAccount(data) {
+      return data.keys().hasAll([
+          'userId',
+          'email',
+          'username',
+          'usernameLower',
+          'authProvider',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'email',
+          'username',
+          'usernameLower',
+          'authProvider',
+          'legacyMigratedFrom',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 120
+        && request.auth.token.email is string
+        && data.email.lower() == request.auth.token.email.lower()
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_.-]+$')
+        && data.usernameLower is string
+        && data.usernameLower.size() >= 3
+        && data.usernameLower.size() <= 32
+        && data.usernameLower.matches('^[a-z0-9_.-]+$')
+        && data.authProvider is string
+        && data.authProvider.size() <= 32
+        && data.authProvider in ['google', 'migrated_legacy']
+        && (!('legacyMigratedFrom' in data) || (data.legacyMigratedFrom is string && data.legacyMigratedFrom.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBestRunRecord(rec) {
+      return rec == null || (
+        rec is map
+        && rec.keys().hasAll([
+          'runId',
+          'distance',
+          'coins',
+          'score0To100',
+          'isInfinito',
+          'stickerId',
+          'stickerImage',
+          'stickerRankLabel',
+          'durationSeconds',
+          'scenarioId',
+          'achievedAt'
+        ])
+        && rec.keys().hasOnly([
+          'runId',
+          'distance',
+          'coins',
+          'score0To100',
+          'isInfinito',
+          'stickerId',
+          'stickerImage',
+          'stickerRankLabel',
+          'durationSeconds',
+          'scenarioId',
+          'achievedAt'
+        ])
+        && rec.runId is string
+        && rec.runId.size() >= 1
+        && rec.runId.size() <= 120
+        && rec.distance is int
+        && rec.distance >= 0
+        && rec.distance <= 10000000
+        && rec.coins is int
+        && rec.coins >= 0
+        && rec.coins <= 100000000
+        && rec.score0To100 is int
+        && rec.score0To100 >= 0
+        && rec.score0To100 <= 100
+        && rec.isInfinito is bool
+        && rec.stickerId is string
+        && rec.stickerId.size() >= 1
+        && rec.stickerId.size() <= 32
+        && rec.stickerImage is string
+        && rec.stickerImage.size() >= 1
+        && rec.stickerImage.size() <= 200
+        && rec.stickerRankLabel is string
+        && rec.stickerRankLabel.size() >= 1
+        && rec.stickerRankLabel.size() <= 80
+        && rec.durationSeconds is int
+        && rec.durationSeconds >= 0
+        && rec.durationSeconds <= 86400
+        && rec.scenarioId is string
+        && rec.scenarioId.size() <= 40
+        && rec.scenarioId in ['ruta_uane', 'oasis_universitario', 'zona_academica']
+        && rec.achievedAt is string
+        && rec.achievedAt.size() <= 64
+      );
+    }
+
+    function isValidPlayerSaveRecord(data) {
+      return data.keys().hasAll([
+          'userId',
+          'revision',
+          'lastSyncId',
+          'chuchacoins',
+          'bestDistance',
+          'bestScore0To100',
+          'lastScore0To100',
+          'unlockedSkins',
+          'selectedCharacter',
+          'selectedChevoSkin',
+          'unlockedScenarios',
+          'completedZones',
+          'buildingStages',
+          'selectedScenario',
+          'musicEnabled',
+          'sfxEnabled',
+          'masterVolume',
+          'qualityMode',
+          'totalRuns',
+          'powerBanksCollected',
+          'el100Collected',
+          'claimedMilestones',
+          'unlockedPhrases',
+          'unlockedStickers',
+          'unlockedPrintedStickers',
+          'unlockedSecret67',
+          'unlockedStickerPhrases',
+          'hasSeenStickerUpdateIntro',
+          'hasSeenChevoObjetosIntro',
+          'confirmedUpdateVersions',
+          'appliedResetVersions',
+          'vestidorNoticeVersion',
+          'skipBuildAnimations',
+          'lateralGallopEnabled',
+          'bestRunRecord',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'revision',
+          'lastSyncId',
+          'chuchacoins',
+          'bestDistance',
+          'bestScore0To100',
+          'lastScore0To100',
+          'unlockedSkins',
+          'selectedCharacter',
+          'selectedChevoSkin',
+          'unlockedScenarios',
+          'completedZones',
+          'buildingStages',
+          'selectedScenario',
+          'musicEnabled',
+          'sfxEnabled',
+          'masterVolume',
+          'qualityMode',
+          'totalRuns',
+          'powerBanksCollected',
+          'el100Collected',
+          'claimedMilestones',
+          'unlockedPhrases',
+          'unlockedStickers',
+          'unlockedPrintedStickers',
+          'unlockedSecret67',
+          'unlockedStickerPhrases',
+          'hasSeenStickerUpdateIntro',
+          'hasSeenChevoObjetosIntro',
+          'confirmedUpdateVersions',
+          'appliedResetVersions',
+          'vestidorNoticeVersion',
+          'skipBuildAnimations',
+          'lateralGallopEnabled',
+          'bestRunRecord',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.revision is int
+        && data.revision >= 1
+        && data.revision <= 100000000
+        && data.lastSyncId is string
+        && isValidId(data.lastSyncId)
+        && data.chuchacoins is int
+        && data.chuchacoins >= 0
+        && data.chuchacoins <= 100000000
+        && data.bestDistance is int
+        && data.bestDistance >= 0
+        && data.bestDistance <= 10000000
+        && data.bestScore0To100 is int
+        && data.bestScore0To100 >= 0
+        && data.bestScore0To100 <= 100
+        && data.lastScore0To100 is int
+        && data.lastScore0To100 >= 0
+        && data.lastScore0To100 <= 100
+        && isValidStringList(data.unlockedSkins, 20, 40)
+        && data.unlockedSkins.hasOnly([
+          'chevo_clasico',
+          'chevo_paleta',
+          'chevo_loteria',
+          'chevo_mazapan',
+          'chevo_papa',
+          'chevo_dorado',
+          'cementito_default',
+          'ratita_default'
+        ])
+        && data.selectedCharacter is string
+        && data.selectedCharacter.size() <= 20
+        && data.selectedCharacter in ['chevo', 'cementito', 'ratita']
+        && data.selectedChevoSkin is string
+        && data.selectedChevoSkin.size() >= 1
+        && data.selectedChevoSkin.size() <= 40
+        && data.selectedChevoSkin in [
+          'chevo_clasico',
+          'chevo_paleta',
+          'chevo_loteria',
+          'chevo_mazapan',
+          'chevo_papa',
+          'chevo_dorado'
+        ]
+        && isValidStringList(data.unlockedScenarios, 10, 40)
+        && data.unlockedScenarios.hasOnly(['ruta_uane', 'oasis_universitario', 'zona_academica'])
+        && isValidStringList(data.completedZones, 10, 40)
+        && data.completedZones.hasOnly(['ruta_uane', 'oasis_universitario', 'zona_academica'])
+        && data.buildingStages is map
+        && data.buildingStages.keys().size() <= 15
+        && data.buildingStages.keys().hasOnly([
+          'ruta_rotonda',
+          'ruta_andador',
+          'ruta_portico',
+          'oasis_plazoleta',
+          'oasis_vending',
+          'oasis_arboleda',
+          'academica_atrio',
+          'academica_circulacion',
+          'academica_aulas'
+        ])
+        && data.selectedScenario is string
+        && data.selectedScenario.size() <= 40
+        && data.selectedScenario in ['ruta_uane', 'oasis_universitario', 'zona_academica']
+        && data.musicEnabled is bool
+        && data.sfxEnabled is bool
+        && data.masterVolume is number
+        && data.masterVolume >= 0
+        && data.masterVolume <= 1
+        && data.qualityMode is string
+        && data.qualityMode.size() <= 16
+        && data.qualityMode in ['high', 'balanced']
+        && data.totalRuns is int
+        && data.totalRuns >= 0
+        && data.totalRuns <= 10000000
+        && data.powerBanksCollected is int
+        && data.powerBanksCollected >= 0
+        && data.powerBanksCollected <= 10000000
+        && data.el100Collected is int
+        && data.el100Collected >= 0
+        && data.el100Collected <= 10000000
+        && isValidStringList(data.claimedMilestones, 50, 64)
+        && isValidStringList(data.unlockedPhrases, 40, 64)
+        && isValidStringList(data.unlockedStickers, 30, 32)
+        && data.unlockedStickers.hasOnly([
+          '0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100', 'infinito'
+        ])
+        && isValidStringList(data.unlockedPrintedStickers, 30, 32)
+        && data.unlockedPrintedStickers.hasOnly([
+          'printed_01', 'printed_02', 'printed_03', 'printed_04', 'printed_05',
+          'printed_06', 'printed_07', 'printed_08', 'printed_09', 'printed_10', 'printed_11',
+          'printed_12', 'printed_13', 'printed_14'
+        ])
+        && data.unlockedSecret67 is bool
+        && isValidStringList(data.unlockedStickerPhrases, 30, 64)
+        && data.hasSeenStickerUpdateIntro is bool
+        && data.hasSeenChevoObjetosIntro is bool
+        && isValidStringList(data.confirmedUpdateVersions, 30, 64)
+        && isValidStringList(data.appliedResetVersions, 30, 64)
+        && data.vestidorNoticeVersion is int
+        && data.vestidorNoticeVersion >= 0
+        && data.vestidorNoticeVersion <= 1000
+        && data.skipBuildAnimations is bool
+        && data.lateralGallopEnabled is bool
+        && isValidBestRunRecord(data.bestRunRecord)
+        && data.clientUpdatedAt is string
+        && data.clientUpdatedAt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncReceipt(data, syncId) {
+      return data.keys().hasAll(['userId', 'syncId', 'revision', 'mode', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'syncId', 'revision', 'mode', 'createdAt'])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.syncId is string
+        && data.syncId == syncId
+        && isValidId(data.syncId)
+        && data.revision is int
+        && data.revision >= 1
+        && data.revision <= 100000000
+        && data.mode is string
+        && data.mode.size() <= 16
+        && data.mode in ['merge', 'replace']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'userId',
+          'username',
+          'bestDistance',
+          'bestScore0To100',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'username',
+          'bestDistance',
+          'bestScore0To100',
+          'recordCoins',
+          'recordIsInfinito',
+          'recordStickerId',
+          'recordStickerImage',
+          'recordStickerRankLabel',
+          'recordRunId',
+          'recordDurationSeconds',
+          'recordScenario',
+          'recordAchievedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_.-]+$')
+        && data.bestDistance is int
+        && data.bestDistance >= 1
+        && data.bestDistance <= 10000000
+        && data.bestScore0To100 is int
+        && data.bestScore0To100 >= 0
+        && data.bestScore0To100 <= 100
+        && (!('recordCoins' in data) || (data.recordCoins is int && data.recordCoins >= 0 && data.recordCoins <= 100000000))
+        && (!('recordIsInfinito' in data) || data.recordIsInfinito is bool)
+        && (!('recordStickerId' in data) || (data.recordStickerId is string && data.recordStickerId.size() >= 1 && data.recordStickerId.size() <= 32))
+        && (!('recordStickerImage' in data) || (data.recordStickerImage is string && data.recordStickerImage.size() >= 1 && data.recordStickerImage.size() <= 200))
+        && (!('recordStickerRankLabel' in data) || (data.recordStickerRankLabel is string && data.recordStickerRankLabel.size() >= 1 && data.recordStickerRankLabel.size() <= 80))
+        && (!('recordRunId' in data) || (data.recordRunId is string && data.recordRunId.size() >= 1 && data.recordRunId.size() <= 120))
+        && (!('recordDurationSeconds' in data) || (data.recordDurationSeconds is int && data.recordDurationSeconds >= 0 && data.recordDurationSeconds <= 86400))
+        && (!('recordScenario' in data) || (data.recordScenario is string && data.recordScenario.size() <= 40 && data.recordScenario in ['ruta_uane', 'oasis_universitario', 'zona_academica']))
+        && (!('recordAchievedAt' in data) || (data.recordAchievedAt is string && data.recordAchievedAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =====================================================
+    // PRIVATE ACCOUNTS & PERSISTENT PROGRESS
+    // =====================================================
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isVerifiedUser() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserPrivateAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserPrivateAccount(incoming())
+        && incoming().userId == existing().userId
+        && incoming().email == existing().email
+        && incoming().authProvider == existing().authProvider
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'usernameLower',
+          'legacyMigratedFrom',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /player_saves/{saveId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isVerifiedUser()
+          && isOwner(userId)
+          && hasParentUser(userId);
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidPlayerSaveRecord(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            hasParentUser(userId)
+            || existsAfter(/databases/$(database)/documents/users/$(userId))
+          );
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidPlayerSaveRecord(incoming())
+          && hasParentUser(userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().revision >= existing().revision
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'revision',
+            'lastSyncId',
+            'chuchacoins',
+            'bestDistance',
+            'bestScore0To100',
+            'lastScore0To100',
+            'unlockedSkins',
+            'selectedCharacter',
+            'selectedChevoSkin',
+            'unlockedScenarios',
+            'completedZones',
+            'buildingStages',
+            'selectedScenario',
+            'musicEnabled',
+            'sfxEnabled',
+            'masterVolume',
+            'qualityMode',
+            'totalRuns',
+            'powerBanksCollected',
+            'el100Collected',
+            'claimedMilestones',
+            'unlockedPhrases',
+            'unlockedStickers',
+            'unlockedPrintedStickers',
+            'unlockedSecret67',
+            'unlockedStickerPhrases',
+            'hasSeenStickerUpdateIntro',
+            'hasSeenChevoObjetosIntro',
+            'confirmedUpdateVersions',
+            'appliedResetVersions',
+            'vestidorNoticeVersion',
+            'skipBuildAnimations',
+            'lateralGallopEnabled',
+            'bestRunRecord',
+            'clientUpdatedAt',
+            'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /sync_receipts/{syncId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(syncId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && hasParentUser(userId);
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(syncId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidSyncReceipt(incoming(), syncId)
+          && incoming().createdAt == request.time
+          && (
+            hasParentUser(userId)
+            || existsAfter(/databases/$(database)/documents/users/$(userId))
+          )
+          && (
+            exists(/databases/$(database)/documents/users/$(userId)/player_saves/current)
+            || existsAfter(/databases/$(database)/documents/users/$(userId)/player_saves/current)
+          );
+        allow update, delete: if false;
+      }
+    }
+
+    // =====================================================
+    // PUBLIC LEADERBOARD (ZERO PII)
+    // =====================================================
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.bestDistance >= 0;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().bestDistance > existing().bestDistance
+          || (
+            incoming().bestDistance == existing().bestDistance
+            && incoming().bestScore0To100 > existing().bestScore0To100
+          )
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'bestDistance',
+          'bestScore0To100',
+          'recordCoins',
+          'recordIsInfinito',
+          'recordStickerId',
+          'recordStickerImage',
+          'recordStickerRankLabel',
+          'recordRunId',
+          'recordDurationSeconds',
+          'recordScenario',
+          'recordAchievedAt',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // =====================================================
+    // STARTUP CONNECTION CHECK
+    // =====================================================
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

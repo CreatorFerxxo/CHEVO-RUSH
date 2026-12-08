@@ -1,0 +1,38 @@
+{
+  "project": "CHEVO RUSH 2.0",
+  "version": "2.0.0",
+  "target": "Android (Kotlin + Jetpack Compose + OpenGL ES 2.0)",
+  "orientation": "portrait",
+  "minSdk": 24,
+  "compileSdk": 35,
+  "currency": "Chucacoins",
+  "characters": [
+    "Chevo (6 skins: Clásico, Paleta Payaso, Lotería, Mazapán, Papa, Dorado 67,000)",
+    "Cementito Cruz Azul (Personaje independiente, 15,000)",
+    "Ratita Papa (Personaje independiente, 20,000)"
+  ],
+  "scenarios": [
+    "Vestíbulo Central UANE (0 m)",
+    "Entrada y Patio UANE (250 m)",
+    "Pasillos de Salones (600 m)",
+    "Escaleras y Lockers (1,000 m)",
+    "Salones y Aulas UANE (1,600 m)"
+  ],
+  "modules": [
+    "app/src/main/java/com/uane/chevorush/GameActivity.kt",
+    "app/src/main/java/com/uane/chevorush/engine/GameRenderer.kt",
+    "app/src/main/java/com/uane/chevorush/engine/GameLoop.kt",
+    "app/src/main/java/com/uane/chevorush/engine/GlPrimitives.kt",
+    "app/src/main/java/com/uane/chevorush/player/PlayerController.kt",
+    "app/src/main/java/com/uane/chevorush/player/ChevoCharacter.kt",
+    "app/src/main/java/com/uane/chevorush/player/CharacterAnimations.kt",
+    "app/src/main/java/com/uane/chevorush/world/ObstacleManager.kt",
+    "app/src/main/java/com/uane/chevorush/world/CoinManager.kt",
+    "app/src/main/java/com/uane/chevorush/world/PowerUpManager.kt",
+    "app/src/main/java/com/uane/chevorush/world/ScenarioManager.kt",
+    "app/src/main/java/com/uane/chevorush/data/SkinManager.kt",
+    "app/src/main/java/com/uane/chevorush/data/SaveManager.kt",
+    "app/src/main/java/com/uane/chevorush/audio/AudioManager.kt",
+    "app/src/main/java/com/uane/chevorush/ui/GameUI.kt"
+  ]
+}

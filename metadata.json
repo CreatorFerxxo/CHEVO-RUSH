@@ -1,0 +1,6 @@
+{
+  "name": "CHEVO RUSH",
+  "description": "Endless runner 3D protagonizado por el profesor Chevo en el campus UANE con potenciadores CHARGY, Chevo Examen y El 100.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
